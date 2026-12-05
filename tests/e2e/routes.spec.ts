@@ -8,6 +8,7 @@ test("all navigation destinations resolve, including invalid slugs", async ({
   const routes = [
     "/",
     "/about",
+    "/cv",
     "/services",
     "/services/web-design",
     "/services/ui-ux-design",
@@ -38,6 +39,38 @@ test("all navigation destinations resolve, including invalid slugs", async ({
     "content",
     "noindex",
   );
+});
+
+test("CV opens the actual PDF with selectable text and no download controls", async ({
+  page,
+  request,
+}) => {
+  const documentResponse = page.waitForResponse(
+    (response) =>
+      response.url().endsWith("/api/cv") &&
+      response.request().method() === "POST",
+  );
+  await page.goto("/cv");
+  const viewer = page.getByRole("article", { name: "Eko Samuel’s CV" });
+  const pdf = await documentResponse;
+  expect(pdf.headers()["content-type"]).toBe("application/pdf");
+  expect((await pdf.body()).subarray(0, 5).toString()).toBe("%PDF-");
+  await expect(viewer.getByText("Page 1 of 5")).toBeVisible();
+  await expect(viewer.locator(".textLayer span").first()).toBeAttached();
+  await expect(viewer.locator("canvas").first()).toBeVisible();
+  await viewer.getByRole("button", { name: "Next page" }).click();
+  await expect(viewer.getByText("Page 2 of 5")).toBeVisible();
+  await viewer.getByRole("button", { name: "Previous page" }).click();
+  await expect(viewer.getByText("Page 1 of 5")).toBeVisible();
+  await expect(
+    viewer.locator("a[download], iframe, embed, object"),
+  ).toHaveCount(0);
+  await expect(
+    viewer.getByRole("button", { name: /download|print|save/i }),
+  ).toHaveCount(0);
+  expect((await request.get("/api/cv")).status()).toBe(405);
+  await page.emulateMedia({ media: "print" });
+  await expect(viewer).toBeHidden();
 });
 
 test("email drafts preserve the user's message and encode query delimiters", () => {

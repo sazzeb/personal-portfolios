@@ -3,6 +3,7 @@ import type { NavigationLink } from "@/types/portfolio";
 export const navigation: readonly NavigationLink[] = [
   { label: "Home", href: "/" },
   { label: "About", href: "/about" },
+  { label: "CV", href: "/cv" },
   {
     label: "Services",
     href: "/services",

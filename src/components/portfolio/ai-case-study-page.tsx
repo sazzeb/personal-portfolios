@@ -46,12 +46,11 @@ export function AiCaseStudyPage({ project }: { project: AiProject }) {
           </ul>
         </header>
       </AiMotion>
-      <AiMotion>
-        <AiResultBanner
-          title={project.title}
-          images={getAiProjectImages(project)}
-        />
-      </AiMotion>
+      <AiResultBanner
+        key={project.slug}
+        title={project.title}
+        images={getAiProjectImages(project)}
+      />
       <div className={styles.content}>
         <aside className={styles.sidebar}>
           <p className={styles.eyebrow}>Inside the project</p>

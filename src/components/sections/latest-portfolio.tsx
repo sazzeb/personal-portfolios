@@ -17,11 +17,10 @@ export function LatestPortfolio({
         {showHeading ? (
           <SectionHeading
             eyebrow="Projects & Professional Experience"
-            description="Explore my work in tax technology, telecommunications, and industry platforms. AI project details will follow."
+            description="Explore my AI projects, software engineering work, and public service as a Correctional Officer IV at the Texas Department of Criminal Justice."
             className={styles.heading}
           >
-            Engineering Work
-            <br /> with Measurable Outcomes
+            Selected Work &amp; Experience
           </SectionHeading>
         ) : null}
         <ProjectCollection />

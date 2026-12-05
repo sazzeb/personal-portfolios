@@ -13,10 +13,9 @@ export function EducationExperience() {
       <div className="site-container">
         <SectionHeading
           eyebrow="Education & Experience"
-          description="An engineering foundation, enterprise software experience since 2016, and ongoing graduate study in artificial intelligence."
+          description="My background spans enterprise software engineering, correctional service in Texas, and graduate study in artificial intelligence."
         >
-          Engineering Experience
-          <br /> with an AI Focus
+          Education &amp; Work History
         </SectionHeading>
         <LineHeading>Education</LineHeading>
         <div className={styles.education}>

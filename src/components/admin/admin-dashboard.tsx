@@ -31,6 +31,7 @@ import { useSecureSession } from "./use-secure-session";
 import styles from "./admin.module.scss";
 import { AdminRecords } from "./admin-records";
 const platforms = [
+  { name: "Texas Department of Criminal Justice", slug: "tdcj", description: "Correctional Officer IV" },
   { name: "ZandaTax", slug: "zandatax", description: "Tax technology" },
   { name: "MTN", slug: "mtn", description: "Telecommunications" },
   { name: "NogicJQS", slug: "nogicjqs", description: "Industry platforms" },

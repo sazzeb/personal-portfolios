@@ -22,13 +22,13 @@ cp .env.example .env
 
 Fill in the shared root `.env` using [.env.example](./.env.example):
 
-| Variable | Purpose |
-| --- | --- |
-| `CONTACT_SERVER_URL` | Python API origin; locally `http://127.0.0.1:8000` |
-| `CONTACT_API_KEY` | Shared server-to-server secret, at least 32 characters |
-| `DATABASE_URL` | Neon pooled PostgreSQL URL with TLS enabled |
-| `SMTP_HOST`, `SMTP_PORT`, `SMTP_SECURITY` | SMTP connection settings |
-| `SMTP_USERNAME`, `SMTP_PASSWORD`, `SMTP_FROM` | Mailbox authentication and sender |
+| Variable                                            | Purpose                                                |
+| --------------------------------------------------- | ------------------------------------------------------ |
+| `CONTACT_SERVER_URL`                              | Python API origin; locally `http://127.0.0.1:8000`   |
+| `CONTACT_API_KEY`                                 | Shared server-to-server secret, at least 32 characters |
+| `DATABASE_URL`                                    | Neon pooled PostgreSQL URL with TLS enabled            |
+| `SMTP_HOST`, `SMTP_PORT`, `SMTP_SECURITY`     | SMTP connection settings                               |
+| `SMTP_USERNAME`, `SMTP_PASSWORD`, `SMTP_FROM` | Mailbox authentication and sender                      |
 
 Keep secrets out of version control and do not prefix them with `NEXT_PUBLIC_`. Both applications read the root environment configuration. Database tables and schema additions are initialized automatically by the Python API.
 
@@ -67,14 +67,14 @@ For separate Vercel deployments, configure `CONTACT_SERVER_URL` with the deploye
 
 ## Project structure
 
-| Location | Contents |
-| --- | --- |
-| [src/app/](./src/app/) | Portfolio routes and frontend API proxies |
-| [src/components/](./src/components/) | UI components and animations |
-| [src/data/](./src/data/) | Portfolio and project content |
-| [server/](./server/) | Python API, PostgreSQL storage, and mail delivery |
-| [server/tests/](./server/tests/) | Python unit tests and opt-in Neon integration tests |
-| [tests/e2e/](./tests/e2e/) | Frontend validator unit tests and desktop/mobile browser tests |
+| Location                            | Contents                                                       |
+| ----------------------------------- | -------------------------------------------------------------- |
+| [src/app/](./src/app/)               | Portfolio routes and frontend API proxies                      |
+| [src/components/](./src/components/) | UI components and animations                                   |
+| [src/data/](./src/data/)             | Portfolio and project content                                  |
+| [server/](./server/)                 | Python API, PostgreSQL storage, and mail delivery              |
+| [server/tests/](./server/tests/)     | Python unit tests and opt-in Neon integration tests            |
+| [tests/e2e/](./tests/e2e/)           | Frontend validator unit tests and desktop/mobile browser tests |
 
 ## Testing: individual functions, files, and complete suites
 

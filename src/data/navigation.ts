@@ -17,6 +17,7 @@ export const navigation: readonly NavigationLink[] = [
     children: [
       { label: "Project", href: "/projects" },
       { label: "AI (Machine Learning)", href: "/projects/ai-machine-learning" },
+      { label: "TDCJ", href: "/projects/tdcj" },
       { label: "ZandaTax", href: "/projects/zandatax" },
       { label: "MTN", href: "/projects/mtn" },
       { label: "NogicJQS", href: "/projects/nogicjqs" },

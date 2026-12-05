@@ -82,27 +82,32 @@ export const aiProjects: readonly AiProject[] = [
   },
   {
     slug: "travelwise-recommendation-system",
-    title: "Data Visualization and Travel Recommendation System — TravelWise",
+    title: "Data Visualization and Travel Recommendation System — Roamwise",
     description:
-      "Recommends personalized travel plans using destination, accommodation, transport, and activity datasets. The Next.js application combines budget and preference filters with maps and cost visualizations to help users compare trip options.",
-    technologies: ["Next.js", "TypeScript", "Python", "SQLite", "Data visualization"],
-    results: [
-      "Builds ranked itinerary recommendations with estimated trip costs, budget-fit percentages, and nearby activities based on user preferences.",
-      "Retains source dataset rows for recommended accommodations, activities, and routes, with a Python CLI and a server-side recommendation API. No measured recommendation-accuracy benchmark is published.",
+      "Roamwise is a travel data visualization project. A traveler selects dates, destinations, interests, and a budget, then uses a map, daily cost charts, and itinerary cards to compare suggested stays and see what each estimate includes.",
+    technologies: [
+      "Next.js",
+      "React",
+      "TypeScript",
+      "CSV",
+      "Data visualization",
     ],
-    repository: "https://github.com/sazzeb/Data-Visualization-Recommended-System",
-    image: "travelwise.svg",
-    imageWidth: 1000,
-    imageHeight: 560,
-    caption:
-      "Workflow illustration based on the repository’s implemented features; not an application screenshot or measured recommendation result.",
+    results: [
+      "In the report’s six-night Spain test, the engine compared 20 accommodation candidates and returned 10 itineraries. All 10 exceeded the traveler’s $2,000 budget.",
+      "For the top-ranked stay, lodging, food, and priced activities totaled $2,355. Round-trip transport and local travel brought the estimate to $3,381.01. An activity with no usable price was excluded from both figures.",
+    ],
+    repository: "https://github.com/sazzeb/Roamwise",
+    image: "roamwise-1.png",
+    imageWidth: 947,
+    imageHeight: 998,
+    caption: "Roamwise compares daily trip costs by expense category.",
   },
   {
     slug: "information-retrieval",
     title:
       "C++ Information Retrieval Engine with Text Parsing, Tokenization, and Inverted Indexing",
     description:
-      "Builds a document-processing and retrieval pipeline in C++ that parses TREC records, normalizes tokens, removes stopwords, and applies stemming. It creates document and term dictionaries alongside forward and inverted indexes for term lookup.",
+      "This C++ project builds the index a search engine needs before it can rank results. It turns a collection of TREC documents into two lookup tables: one lists the terms in each document, and the other lists the documents containing each term.",
     technologies: [
       "C++17",
       "CMake",
@@ -111,15 +116,14 @@ export const aiProjects: readonly AiProject[] = [
       "Inverted indexes",
     ],
     results: [
-      "Produces persisted parser output, document and term dictionaries, forward indexes, inverted postings, and lookup offsets.",
-      "The committed output demonstrates term-to-document postings with term frequencies; no benchmark latency or retrieval-accuracy claim is supplied.",
+      "In the pictured example, the parser assigns “cat” term ID 1 and maps FT911-3546 to document ID 3546. The token stream contains “cat” twice; the inverted index records one posting for document 3546 with frequency 2.",
+      "The indexer saves both dictionaries, the forward and inverted indexes, and offsets that let the lookup program seek directly to a term’s postings.",
     ],
     repository: "https://github.com/sazzeb/IR-Engine-Text-Parser",
-    image: "ir.svg",
-    imageWidth: 1000,
-    imageHeight: 560,
-    caption:
-      "Visual rendering of the first eight lines of the repository’s actual inverted_index.txt output: term ID → document ID : frequency.",
+    image: "ir-1.png",
+    imageWidth: 1189,
+    imageHeight: 516,
+    caption: "Parser output showing the term dictionary, document dictionary, and normalized tokens.",
   },
   {
     slug: "email-threat-detection",
@@ -162,5 +166,37 @@ export const aiProjects: readonly AiProject[] = [
     imageHeight: 1459,
     caption:
       "Actual college-level Lasso prediction plot exported by the grading project.",
+  },
+  {
+    slug: "query-retrieval",
+    title: "Query Retrieval and Performance Analysis",
+    description:
+      "How much of a search topic should a retrieval engine use? This C++ experiment holds the document index and scoring rule fixed while comparing three versions of each query: title only, title plus description, and title plus narrative.",
+    technologies: ["C++17", "CMake", "Vector space retrieval", "TREC"],
+    results: [
+      "Across four topics, adding the narrative raised mean recall from 19.083% to 24.492%, but reduced full-list mean precision from 1.810% to 0.190%. The longer queries found more relevant documents among many more matches.",
+      "For Topic 353, seven of the first ten title-only results were judged relevant, compared with eight using the title and narrative. For Topic 352, neither setting put a judged relevant document in the first ten.",
+    ],
+    repository: "https://github.com/sazzeb/Query-Retrieval-and-Performance-Analys",
+    image: "query-1.png",
+    imageWidth: 715,
+    imageHeight: 1096,
+    caption: "Query processor output showing term weights, normalized scores, and ranked documents.",
+  },
+  {
+    slug: "computer-vision",
+    title: "Computer Vision: Image Segmentation and Feature Analysis",
+    description:
+      "Using a photograph of apples, this MATLAB project follows an image from raw pixels to measurements. It enhances the image, locates edges and corners, and isolates one connected foreground region to study its shape and texture.",
+    technologies: ["MATLAB", "Image Processing Toolbox", "Morphology", "Harris corners"],
+    results: [
+      "In the pictured run, the cleaned foreground mask contained 68 connected regions. The largest covered 21,976 pixels. Of the 100 Harris corners retained across the image, only two lay inside that region.",
+      "With smoothing held at the baseline setting, turning off morphological cleanup increased the region count from 68 to 299 on the original image. The sensitivity table shows how much the segmentation depends on those choices.",
+    ],
+    repository: "https://github.com/sazzeb/computer-vision-project",
+    image: "vision-1.png",
+    imageWidth: 1096,
+    imageHeight: 741,
+    caption: "MATLAB compares the original apples with grayscale, contrast-adjusted, and filtered images.",
   },
 ];

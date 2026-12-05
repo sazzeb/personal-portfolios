@@ -17,6 +17,7 @@ test("all navigation destinations resolve, including invalid slugs", async ({
     "/projects?layout=grid",
     "/projects?layout=cards",
     "/projects/zandatax",
+    "/projects/tdcj",
     "/projects/mtn",
     "/projects/nogicjqs",
     "/contact",

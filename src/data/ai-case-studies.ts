@@ -16,6 +16,78 @@ interface AiCaseStudy {
 }
 
 export const aiCaseStudies: Record<string, AiCaseStudy> = {
+  "query-retrieval": {
+    overview: [
+      "The report tests four TREC topics against 5,368 documents and 32,645 indexed terms. Each topic supplies a short title, a description, and a narrative about relevance. Running the three field combinations separately shows whether extra wording brings useful documents to the top or merely produces a longer list.",
+    ],
+    approach: [
+      "Normalize and stem the selected query text, then weight each term by its frequency and inverse document frequency (TF-IDF). A term found in fewer documents receives more weight.",
+      "Visit the posting lists for matching terms and rank positive matches by cosine similarity. The score compares the query with the whole document vector, not just the words they share.",
+      "Compare rankings with the supplied relevance judgments. Report precision and recall over all positive matches as well as precision at ten, so early results can be assessed separately.",
+    ],
+    importance: [
+      "The collection itself limits recall. For the British Chunnel topic, only two of 52 documents judged relevant were present. Changing query wording could move those two higher but could not retrieve the other 50.",
+    ],
+    future: [
+      "Repeat the timing runs and evaluate more topics before generalizing the trade-off. Compare alternative term weights against the same collection and judgments.",
+    ],
+    images: [
+      {
+        file: "query-2.png",
+        caption: "Ranked matches with relevance judgments and per-query evaluation measures.",
+        width: 696,
+        height: 1160,
+      },
+      {
+        file: "query-3.png",
+        caption: "Query performance summary and a comparison of retrieval settings.",
+        width: 997,
+        height: 1179,
+      },
+      {
+        file: "query-4.png",
+        caption: "Precision, recall, top-ten results, and retrieval time for three versions of each query.",
+        width: 630,
+        height: 1194,
+      },
+    ],
+  },
+  "computer-vision": {
+    overview: [
+      "The aim is to explain what classical image-processing operations extract from a photograph, not to recognize or count apples. The apple image makes that distinction visible: a bright patch selected by intensity need not cover a whole fruit.",
+    ],
+    approach: [
+      "Convert RGB to grayscale, stretch the contrast, and suppress noise with median and Gaussian filters. Compare the stages side by side before interpreting their edges.",
+      "Use horizontal and vertical Sobel gradients to locate intensity changes. Harris corner detection then marks points where intensity changes strongly in two directions.",
+      "Use Otsu thresholding to create a foreground mask. Opening and closing clean up the mask before the program selects its largest connected region. It measures area, perimeter, and circularity, then computes a Fourier spectrum of the bounding-box crop.",
+    ],
+    importance: [
+      "The sensitivity study repeats the measurements with altered contrast, noise, and filter settings. Mask overlap measures agreement with the baseline run, not accuracy against a human-labeled object.",
+    ],
+    future: [
+      "Compare the masks with hand-drawn outlines on several images to test when the largest foreground region actually corresponds to the intended object.",
+    ],
+    images: [
+      {
+        file: "vision-2.png",
+        caption: "Sobel gradients and Harris corner detections on the apple image.",
+        width: 1092,
+        height: 749,
+      },
+      {
+        file: "vision-3.png",
+        caption: "Otsu and cleaned masks, the largest region and its boundary, and the frequency spectrum of the bounding-box crop.",
+        width: 1094,
+        height: 735,
+      },
+      {
+        file: "vision-4.png",
+        caption: "MATLAB analysis output and sensitivity measurements across processing settings.",
+        width: 1877,
+        height: 1013,
+      },
+    ],
+  },
   "predictive-maintenance": {
     overview: [
       "Maintenance decisions depend on estimating how much useful operation remains before equipment reaches failure. This project treats engine health as a time-series regression problem, using the NASA C-MAPSS simulated turbofan degradation datasets to connect sensor observations with remaining useful life.",
@@ -127,61 +199,76 @@ export const aiCaseStudies: Record<string, AiCaseStudy> = {
   },
   "travelwise-recommendation-system": {
     overview: [
-      "Travel planning combines several constraints: where to go, how much to spend, where to stay, and which activities fit the traveler’s interests. TravelWise brings these decisions into a recommendation workflow backed by destination, transport, accommodation, and activity datasets.",
-      "The repository implements a Next.js application and server-side recommendation API, alongside a Python CLI with a SQLite indexing workflow. It exposes estimated costs and budget fit, while retaining source rows so recommendations can be traced to the underlying data.",
+      "Where would I stay, what could I do nearby, and what would it cost to get there? Roamwise gives each question a different view. Selecting a stay on the map changes which trip appears in the cost chart. Opening a day reveals the places and activities behind its subtotal.",
+      "The report audits five data sources: Foursquare places, UNESCO heritage sites, Ticketmaster events, country-to-country route estimates, and city price estimates. A venue’s coordinates help place it on a map, but do not confirm that it is open. Likewise, a category price range is a planning estimate, not a booking quote.",
     ],
     approach: [
-      "Collect countries, dates, traveler counts, budget settings, and preference filters.",
-      "Combine accommodation, transport, and nearby activity candidates into itinerary recommendations.",
-      "Expose ranked options with cost visualizations and geographic context so users can compare the trade-offs.",
+      "Sample accommodation candidates, find nearby activities and food, and fit events to the trip dates. For each day, order the selected visits into a short feasible loop.",
+      "Rank itineraries by interest coverage, closeness to budget, availability of activity prices, and distance from the stay. Going over budget incurs a penalty rather than excluding a trip.",
+      "Compare daily spending by category, then open the itemized itinerary. The daily chart excludes transport, so it answers a different question from the full trip estimate.",
     ],
     importance: [
-      "Transforms heterogeneous travel datasets into a coherent decision-support experience.",
-      "Makes recommendation reasoning easier to inspect through costs, budget fit, geography, and retained source records.",
-      "Connects data engineering, recommendation logic, and interactive visualization in one application.",
+      "In the Spain test, even the first-ranked itinerary was over budget. Showing the cost breakdown lets a traveler tell the difference between the closest match in the sample and a trip they can afford.",
     ],
     future: [
-      "Collect consent-based feedback to evaluate recommendation relevance before introducing learned ranking.",
-      "Explore multi-objective ranking that balances budget, preference coverage, travel time, and accessibility.",
-      "Evaluate recommendation explanations and data freshness so future AI-assisted planning remains grounded in verifiable options.",
+      "Use a common dollar scale across days so equal prices have equal bar widths, and distinguish missing prices from zero-cost activities.",
+      "Include the transfer from the arrival airport to the stay and recalculate all views when a traveler edits a cost.",
     ],
     images: [
       {
-        file: "travelwise-ranking.svg",
-        caption:
-          "Explanatory ranking workflow based on repository features; not a measured result or application screenshot.",
-        width: 1000,
-        height: 560,
+        file: "roamwise-2.png",
+        caption: "A recommended stay in Lyon with its estimated trip cost and daily itinerary.",
+        width: 1126,
+        height: 1256,
+      },
+      {
+        file: "roamwise-3.png",
+        caption: "Day-one accommodation insights break down individual expenses in Lyon.",
+        width: 1119,
+        height: 1120,
+      },
+      {
+        file: "roamwise-4.png",
+        caption: "Daily costs and route options for the selected itinerary.",
+        width: 1129,
+        height: 1072,
       },
     ],
   },
   "information-retrieval": {
     overview: [
-      "Search systems need a reliable way to transform raw documents into structures that make term lookup possible. This C++ project implements that foundation by parsing TREC documents and building dictionaries, forward indexes, and inverted postings.",
-      "The pipeline normalizes tokens, removes stopwords, and applies stemming before writing indexed output. The committed output files make the mapping between terms, documents, and frequencies inspectable without relying on a black-box retrieval service.",
+      "A source file can contain several tagged articles. The parser separates the articles and preserves their document identifiers before it cleans the text. That distinction matters: a search result should point to the article containing a word, not just the file the article came from.",
+      "The screenshots follow the same small collection from tokens to index files. Reading across one document reveals its vocabulary; looking up one term reveals which articles contain it. Neither operation assigns a relevance score. Ranking and evaluation are the subject of the separate Query Retrieval project.",
     ],
     approach: [
-      "Read document records and separate content from the surrounding corpus structure.",
-      "Apply tokenization, lowercase normalization, stopword filtering, and stemming to construct consistent searchable terms.",
-      "Persist dictionaries and indexes, then use lookup components to retrieve postings for indexed terms.",
+      "Split on punctuation, lowercase words, discard tokens containing digits, and remove stopwords. Apply stemming so related word forms can share an index entry.",
+      "Assign numeric identifiers to terms and documents, then count occurrences within each document to build the forward index.",
+      "Reverse those associations into a posting list for each term. Save the list’s location so a lookup does not have to read every preceding entry.",
     ],
     importance: [
-      "Builds the lexical retrieval foundations used by many larger search and question-answering systems.",
-      "Makes preprocessing decisions explicit, helping explain why a query term does or does not match a document.",
-      "Provides reusable systems-programming components for document ingestion and indexing.",
+      "The dictionaries make the numeric output traceable. A reader can start with a word, find its postings, and recover the original document identifiers and counts.",
     ],
     future: [
-      "Add BM25 ranking and evaluate retrieval quality with a relevance-judged benchmark.",
-      "Combine lexical retrieval with dense embeddings to study hybrid search for retrieval-augmented generation.",
-      "Measure index size, build time, query latency, and result relevance as the corpus grows.",
+      "Measure index size, build time, and term lookup latency as the corpus grows. Test frequent and rare terms separately because their posting lists differ in length.",
     ],
     images: [
       {
-        file: "ir-pipeline.svg",
-        caption:
-          "Explanatory diagram of the implemented parsing and indexing pipeline; not a benchmark result.",
-        width: 1000,
-        height: 560,
+        file: "ir-2.png",
+        caption: "Inverted index entries mapping terms to document postings.",
+        width: 928,
+        height: 518,
+      },
+      {
+        file: "ir-3.png",
+        caption: "Forward index entries showing terms for each document.",
+        width: 955,
+        height: 518,
+      },
+      {
+        file: "ir-4.png",
+        caption: "Document dictionary mapping document identifiers to their source records.",
+        width: 937,
+        height: 518,
       },
     ],
   },

@@ -31,14 +31,14 @@ export function ProjectCollection({ layout = "default" }: { layout?: string }) {
                 </Link>
               </h3>
               <p className={styles.summary}>
-                From sensor data to predictive insights. Exploring
-                aircraft-engine remaining useful life with deep learning and the
-                NASA C-MAPSS dataset.
+                Explore how models predict engine life, how search engines rank
+                documents, and how image processing separates objects from their
+                backgrounds.
               </p>
               <ul className={styles.tags} aria-label="Featured project methods">
                 <li>PyTorch</li>
-                <li>MLP · LSTM · TCN</li>
-                <li>Predictive Maintenance</li>
+                <li>Information Retrieval</li>
+                <li>Computer Vision</li>
               </ul>
               <p className={styles.note}>
                 Explore {aiProjects.length} projects with outcomes and source code.
@@ -49,15 +49,15 @@ export function ProjectCollection({ layout = "default" }: { layout?: string }) {
             </div>
             <figure className={styles.result}>
               <Image
-                src="/images/project/ai-previews/rul-example.svg"
-                width={800}
-                height={480}
-                alt="Illustrative machine learning result: predicted engine remaining useful life compared with a reference curve"
+                src="/images/project/ai-results/vision-1.png"
+                width={1096}
+                height={741}
+                alt="Four MATLAB views of apples: original color, grayscale, contrast-adjusted, and filtered"
                 sizes="(max-width: 991px) 90vw, 50vw"
                 unoptimized
               />
               <figcaption>
-                Illustrative result preview · Not measured project results
+                Computer Vision · Image enhancement and filtering in MATLAB
               </figcaption>
             </figure>
           </article>

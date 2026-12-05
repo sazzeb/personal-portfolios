@@ -1,4 +1,6 @@
 import type { SkillGroup } from "@/types/portfolio";
+import { tdcjExperience } from "./project-experiences";
+import { aiProjects } from "./ai-projects";
 
 export const skillGroups: readonly SkillGroup[] = [
   {
@@ -47,9 +49,9 @@ export const careerExperience = {
     "to AI and machine learning.",
 } as const;
 
-// Project count and employer-specific outcomes reported in the supplied résumé.
+// Employer-specific outcomes are reported in the supplied résumé.
 export const statistics = [
-  { value: 6, suffix: "", label: "Applied AI & Computing Projects" },
+  { value: aiProjects.length, suffix: "", label: "Applied AI & Computing Projects" },
   { value: 75, suffix: "%", label: "Migration Performance Gain at ZandaTax" },
   { value: 50, suffix: "%", label: "Server Load Reduction at MTN" },
   {
@@ -92,6 +94,12 @@ export const experience = [
       "Building NASA C-MAPSS remaining-life prediction models with MLP, LSTM, " +
       "and TCN, alongside projects in performance classification, watermarking, " +
       "information retrieval, email threat detection, and automated essay grading.",
+  },
+  {
+    company: tdcjExperience.title,
+    role: tdcjExperience.role,
+    years: tdcjExperience.period,
+    description: tdcjExperience.summary,
   },
   {
     company: "ZandaTax (EnrolledAgent.com)",

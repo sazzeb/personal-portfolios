@@ -7,17 +7,50 @@ export interface ExperienceProject extends Project {
   period: string;
   companyAbout: string;
   summary: string;
-  technologies: string;
+  technologies?: string;
   contributions: readonly string[];
-  achievements: readonly string[];
+  achievements?: readonly string[];
   screenshots: readonly {
     path: string;
+    alt?: string;
     width: number;
     height: number;
   }[];
 }
 
+export const tdcjExperience = {
+  slug: "tdcj",
+  title: "Texas Department of Criminal Justice",
+  category: "Correctional Officer IV",
+  role: "Correctional Officer IV",
+  period: "December 2024 – Present",
+  platform: "https://www.tdcj.texas.gov/",
+  platformLabel: "Visit TDCJ",
+  image: "/images/project/tdcj/officer-team.png",
+  imageAlt: "TDCJ recruitment collage featuring agency staff",
+  imageWidth: 370,
+  imageHeight: 288,
+  companyAbout:
+    "TDCJ is the state agency responsible for corrections in Texas. Its public website provides information for families, victims, employees, and prospective officers. Gallery images are from TDCJ’s correctional officer recruitment page.",
+  summary:
+    "As a Correctional Officer IV, I monitor unit safety, report incidents, and coordinate updates between staff. In daily interactions with people in custody, I reinforce expectations for responsible conduct and support preparation for reintegration.",
+  contributions: [
+    "Review surveillance feeds alongside staff reports to identify safety concerns and determine which developments need a supervisor’s immediate attention.",
+    "Relay incident locations and observations to responding personnel, verify reports with other departments, and keep staff informed as conditions change.",
+    "Communicate calmly with colleagues and people in custody during routine operations and high-pressure situations.",
+  ],
+  screenshots: [
+    {
+      path: "/images/project/tdcj/officer.jpg",
+      alt: "TDCJ staff pictured on the agency’s correctional officer careers page",
+      width: 230,
+      height: 236,
+    },
+  ],
+} satisfies ExperienceProject;
+
 export const experienceProjects: readonly ExperienceProject[] = [
+  tdcjExperience,
   {
     slug: "zandatax",
     title: "ZandaTax (EnrolledAgent.com)",

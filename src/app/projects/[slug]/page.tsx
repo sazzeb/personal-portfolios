@@ -66,7 +66,7 @@ async function ProjectDetails({ params }: ProjectPageProps) {
             },
             ...project.screenshots.map((image, index) => ({
               src: image.path,
-              alt: `${project.title} platform view ${index + 2}`,
+              alt: image.alt ?? `${project.title} platform view ${index + 2}`,
               width: image.width,
               height: image.height,
             })),
@@ -78,7 +78,7 @@ async function ProjectDetails({ params }: ProjectPageProps) {
         { label: "Company / Platform", value: project.title },
         { label: "Job Title", value: project.role },
         { label: "Period", value: project.period },
-        { label: "Engineer", value: sammy.name },
+        { label: "Name", value: sammy.name },
       ]}
       sidebarAction={
         <PlatformLink href={project.platform} label={project.platformLabel} />
@@ -100,18 +100,26 @@ async function ProjectDetails({ params }: ProjectPageProps) {
           </li>
         ))}
       </ul>
-      <h3>Improvements & Achievements</h3>
-      <p>Outcomes reported in my CV for this role:</p>
-      <ul>
-        {project.achievements.map((item) => (
-          <li key={item}>
-            <CheckCircle2 size={20} aria-hidden="true" />
-            <span>{item}</span>
-          </li>
-        ))}
-      </ul>
-      <h3>Technologies Used</h3>
-      <p>{project.technologies}</p>
+      {project.achievements && (
+        <>
+          <h3>Improvements & Achievements</h3>
+          <p>Outcomes reported in my CV for this role:</p>
+          <ul>
+            {project.achievements.map((item) => (
+              <li key={item}>
+                <CheckCircle2 size={20} aria-hidden="true" />
+                <span>{item}</span>
+              </li>
+            ))}
+          </ul>
+        </>
+      )}
+      {project.technologies && (
+        <>
+          <h3>Technologies Used</h3>
+          <p>{project.technologies}</p>
+        </>
+      )}
     </DetailLayout>
   );
 }

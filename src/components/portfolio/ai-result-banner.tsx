@@ -1,9 +1,9 @@
 "use client";
 
 import Image from "next/image";
-import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { ArrowLeft, ArrowRight, Pause, Play } from "lucide-react";
-import { useEffect, useRef, useState } from "react";
+import { useReducedMotion } from "motion/react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import type { AiProjectImage } from "@/data/ai-case-studies";
 import styles from "./ai-result-banner.module.scss";
 
@@ -13,16 +13,27 @@ interface AiResultBannerProps {
 }
 
 export function AiResultBanner({ title, images }: AiResultBannerProps) {
-  const [active, setActive] = useState(0);
-  const [direction, setDirection] = useState(1);
-  const [paused, setPaused] = useState(false);
+  const [slide, setSlide] = useState({ index: 0, direction: 0 });
+  const [playback, setPlayback] = useState<boolean | null>(null);
   const [hovered, setHovered] = useState(false);
   const [focused, setFocused] = useState(false);
-  const interacting = hovered || focused;
-  const [visible, setVisible] = useState(true);
-  const reducedMotion = useReducedMotion();
+  const [visible, setVisible] = useState(false);
   const root = useRef<HTMLElement>(null);
-  const image = images[active];
+  const reducedMotion = useReducedMotion();
+  const playing = playback ?? !reducedMotion;
+  const autoAdvance = playing && (playback === true || (!hovered && !focused));
+  const count = images.length;
+  const activeImage = images[slide.index];
+
+  const step = useCallback(
+    (direction: 1 | -1) => {
+      setSlide(({ index }) => ({
+        index: (index + direction + count) % count,
+        direction,
+      }));
+    },
+    [count],
+  );
 
   useEffect(() => {
     const observer = new IntersectionObserver(([entry]) =>
@@ -33,19 +44,17 @@ export function AiResultBanner({ title, images }: AiResultBannerProps) {
   }, []);
 
   useEffect(() => {
-    if (paused || interacting || reducedMotion || !visible || images.length < 2)
-      return;
-    const timer = window.setTimeout(() => {
-      setDirection(1);
-      setActive((previous) => (previous + 1) % images.length);
-    }, 6000);
+    if (!autoAdvance || !visible || count < 2) return;
+    const timer = window.setTimeout(() => step(1), 6000);
     return () => window.clearTimeout(timer);
-  }, [active, paused, interacting, reducedMotion, visible, images.length]);
+  }, [slide.index, autoAdvance, visible, count, step]);
 
-  function select(next: number) {
-    setDirection(next >= active ? 1 : -1);
-    setActive((next + images.length) % images.length);
+  function navigate(direction: 1 | -1) {
+    setPlayback(false);
+    step(direction);
   }
+
+  if (!activeImage) return null;
 
   return (
     <section
@@ -61,87 +70,74 @@ export function AiResultBanner({ title, images }: AiResultBannerProps) {
           setFocused(false);
       }}
       onKeyDown={(event) => {
-        if (event.key === "ArrowRight" || event.key === "ArrowLeft") {
+        if (
+          count > 1 &&
+          (event.key === "ArrowRight" || event.key === "ArrowLeft")
+        ) {
           event.preventDefault();
-          select(active + (event.key === "ArrowRight" ? 1 : -1));
+          navigate(event.key === "ArrowRight" ? 1 : -1);
         }
       }}
     >
       <div className={styles.topline}>
-        <span>Project evidence / Visual exploration</span>
+        <span>Project evidence</span>
         <span>
-          {String(active + 1).padStart(2, "0")} /{" "}
-          {String(images.length).padStart(2, "0")}
+          {String(slide.index + 1).padStart(2, "0")} /{" "}
+          {String(count).padStart(2, "0")}
         </span>
       </div>
-      <div className={styles.stage}>
-        <div className={styles.orbit} aria-hidden="true" />
-        <AnimatePresence initial={false} custom={direction} mode="wait">
-          <motion.figure
+      <a
+        className={styles.stage}
+        href={`/images/project/ai-results/${activeImage.file}`}
+        target="_blank"
+        rel="noopener noreferrer"
+        aria-label={`Open full-size image: ${activeImage.caption} (opens in a new tab)`}
+        data-direction={slide.direction}
+      >
+        {images.map((image, index) => (
+          <Image
             key={image.file}
-            custom={direction}
             className={styles.frame}
-            variants={{
-              enter: (value: number) => ({
-                opacity: 0,
-                x: reducedMotion ? 0 : value * 65,
-                scale: reducedMotion ? 1 : 0.95,
-                rotateY: reducedMotion ? 0 : value * 8,
-              }),
-              center: { opacity: 1, x: 0, scale: 1, rotateY: 0 },
-              exit: (value: number) => ({
-                opacity: 0,
-                x: reducedMotion ? 0 : value * -45,
-                scale: reducedMotion ? 1 : 1.025,
-              }),
-            }}
-            initial="enter"
-            animate="center"
-            exit="exit"
-            transition={{
-              duration: reducedMotion ? 0 : 0.55,
-              ease: [0.22, 1, 0.36, 1],
-            }}
-          >
-            <a
-              href={`/images/project/ai-results/${image.file}`}
-              target="_blank"
-              rel="noopener noreferrer"
+            data-active={index === slide.index}
+            aria-hidden={index !== slide.index}
+            src={`/images/project/ai-results/${image.file}`}
+            alt={image.caption}
+            width={image.width}
+            height={image.height}
+            unoptimized
+            loading="eager"
+          />
+        ))}
+      </a>
+      <div className={styles.footer}>
+        {count > 1 && (
+          <div className={styles.controls}>
+            <button
+              type="button"
+              aria-label="Previous result"
+              onClick={() => navigate(-1)}
             >
-              <Image
-                src={`/images/project/ai-results/${image.file}`}
-                alt={image.caption}
-                width={image.width}
-                height={image.height}
-                sizes="(max-width: 767px) 90vw, 80vw"
-                unoptimized
-                loading="eager"
-              />
-              <span className="sr-only">
-                Open full-size image (opens in a new tab)
-              </span>
-            </a>
-          </motion.figure>
-        </AnimatePresence>
-      </div>
-      <div className={styles.caption}>
-        <div className={styles.controls}>
-          <button
-            aria-label="Previous result"
-            onClick={() => select(active - 1)}
-          >
-            <ArrowLeft size={20} />
-          </button>
-          <button
-            aria-label={paused ? "Play result gallery" : "Pause result gallery"}
-            onClick={() => setPaused(!paused)}
-          >
-            {paused ? <Play size={18} /> : <Pause size={18} />}
-          </button>
-          <button aria-label="Next result" onClick={() => select(active + 1)}>
-            <ArrowRight size={20} />
-          </button>
-        </div>
+              <ArrowLeft size={20} />
+            </button>
+            <button
+              type="button"
+              aria-label={
+                playing ? "Pause result gallery" : "Play result gallery"
+              }
+              onClick={() => setPlayback(!playing)}
+            >
+              {playing ? <Pause size={17} /> : <Play size={17} />}
+            </button>
+            <button
+              type="button"
+              aria-label="Next result"
+              onClick={() => navigate(1)}
+            >
+              <ArrowRight size={20} />
+            </button>
+          </div>
+        )}
+        <p aria-live={autoAdvance ? "off" : "polite"}>{activeImage.caption}</p>
       </div>
     </section>
   );

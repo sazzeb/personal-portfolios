@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="560" viewBox="0 0 1000 560">
+  <rect width="1000" height="560" rx="24" fill="#10191d"/>
+  <g font-family="Arial,sans-serif">
+    <text x="48" y="60" fill="#22d3ee" font-size="17" letter-spacing="2">QUERY RETRIEVAL</text>
+    <text x="48" y="112" fill="#fff" font-size="32" font-weight="700">From topic fields to evaluated rankings</text>
+    <g fill="#17292f" stroke="#22d3ee" stroke-opacity=".5">
+      <rect x="48" y="170" width="270" height="230" rx="16"/>
+      <rect x="365" y="170" width="270" height="230" rx="16"/>
+      <rect x="682" y="170" width="270" height="230" rx="16"/>
+    </g>
+    <g fill="#22d3ee" font-size="23" font-weight="700">
+      <text x="72" y="214">01 · Query</text>
+      <text x="389" y="214">02 · Rank</text>
+      <text x="706" y="214">03 · Evaluate</text>
+    </g>
+    <g fill="#d5e1e6" font-size="20">
+      <text x="72" y="270">Topic title</text>
+      <text x="72" y="314">Description</text>
+      <text x="72" y="358">Narrative</text>
+      <text x="389" y="270">Document index</text>
+      <text x="389" y="314">Term weights</text>
+      <text x="389" y="358">Cosine similarity</text>
+      <text x="706" y="270">Relevance judgments</text>
+      <text x="706" y="314">Per-query scores</text>
+      <text x="706" y="358">Retrieval time</text>
+    </g>
+    <path d="M327 285h26m-8-8 8 8-8 8M644 285h26m-8-8 8 8-8 8" fill="none" stroke="#22d3ee" stroke-width="3"/>
+    <text x="48" y="480" fill="#9aaeb8" font-size="18">Feature illustration · Based on repository documentation and source code</text>
+  </g>
+</svg>

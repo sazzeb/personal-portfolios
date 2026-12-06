@@ -12,6 +12,7 @@ import {
   Clock3,
   ExternalLink,
   Fingerprint,
+  Globe,
   FolderKanban,
   LayoutDashboard,
   LogOut,
@@ -31,7 +32,11 @@ import { useSecureSession } from "./use-secure-session";
 import styles from "./admin.module.scss";
 import { AdminRecords } from "./admin-records";
 const platforms = [
-  { name: "Texas Department of Criminal Justice", slug: "tdcj", description: "Correctional Officer IV" },
+  {
+    name: "Texas Department of Criminal Justice",
+    slug: "tdcj",
+    description: "Correctional Officer IV",
+  },
   { name: "ZandaTax", slug: "zandatax", description: "Tax technology" },
   { name: "MTN", slug: "mtn", description: "Telecommunications" },
   { name: "NogicJQS", slug: "nogicjqs", description: "Industry platforms" },
@@ -40,6 +45,7 @@ const sections = [
   { id: "overview", label: "Overview", icon: LayoutDashboard },
   { id: "projects", label: "Project library", icon: FolderKanban },
   { id: "security", label: "Account & security", icon: ShieldCheck },
+  { id: "traffic", label: "Traffic", icon: Globe },
   { id: "inbox", label: "Inbox", icon: Mail },
   { id: "users", label: "Users", icon: Users },
 ] as const;
@@ -110,7 +116,7 @@ export function AdminDashboard({ initial }: { initial: DashboardData }) {
           {sections
             .filter(
               (item) =>
-                !["inbox", "users"].includes(item.id) ||
+                !["inbox", "users", "traffic"].includes(item.id) ||
                 initial.user.role === "admin",
             )
             .map((item) => (
@@ -221,11 +227,13 @@ export function AdminDashboard({ initial }: { initial: DashboardData }) {
                   ? "Workspace overview"
                   : section === "projects"
                     ? "Project library"
-                    : section === "inbox"
-                      ? "Contact inbox"
-                      : section === "users"
-                        ? "Registered users"
-                        : "Account & security"}
+                    : section === "traffic"
+                      ? "Website traffic"
+                      : section === "inbox"
+                        ? "Contact inbox"
+                        : section === "users"
+                          ? "Registered users"
+                          : "Account & security"}
               </h1>
               <span>
                 Welcome back, {initial.user.name.split(" ")[0]}. Here’s your
@@ -570,7 +578,9 @@ export function AdminDashboard({ initial }: { initial: DashboardData }) {
             </div>
           )}
           {initial.user.role === "admin" &&
-            (section === "inbox" || section === "users") && (
+            (section === "inbox" ||
+              section === "users" ||
+              section === "traffic") && (
               <AdminRecords key={section} kind={section} />
             )}
           <footer className={styles.footer}>

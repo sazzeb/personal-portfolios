@@ -15,7 +15,7 @@ class AdministratorTests(unittest.TestCase):
         connection = MagicMock()
         connection.__enter__.return_value = connection
         with patch('server.auth_service.connect', return_value=connection), patch.object(service, 'session_details', return_value=({'id':'member','role':'member'}, {})):
-            for action in ('inbox', 'users'):
+            for action in ('inbox', 'users', 'traffic'):
                 with self.assertRaises(ContactError) as error:
                     service.dispatch(action, 'GET', {}, secrets.token_urlsafe(32), 'test')
                 self.assertEqual(error.exception.status, 403)
@@ -23,7 +23,7 @@ class AdministratorTests(unittest.TestCase):
 
     def test_missing_session_never_opens_storage(self):
         with patch('server.auth_service.connect') as connection:
-            for action in ('inbox', 'users'):
+            for action in ('inbox', 'users', 'traffic'):
                 with self.assertRaises(ContactError) as error:
                     AuthService(SimpleNamespace()).dispatch(action, 'GET', {}, '', 'test')
                 self.assertEqual(error.exception.status, 401)

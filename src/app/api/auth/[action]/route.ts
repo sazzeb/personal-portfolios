@@ -11,6 +11,7 @@ const actions = new Set([
   "dashboard",
   "inbox",
   "users",
+  "traffic",
 ]);
 const cookieName =
   process.env.NODE_ENV === "production"
@@ -44,7 +45,7 @@ async function handle(
   if (!actions.has(action)) return failure("Endpoint not found.", 404);
   if (
     request.method !==
-    (["session", "dashboard", "inbox", "users"].includes(action)
+    (["session", "dashboard", "inbox", "users", "traffic"].includes(action)
       ? "GET"
       : "POST")
   ) {
@@ -96,8 +97,8 @@ async function handle(
       body = new TextDecoder().decode(bytes);
     }
     const endpoint = new URL(`/api/auth/${action}`, serverUrl);
-    if (["inbox", "users"].includes(action)) {
-      for (const key of ["page", "search"]) {
+    if (["inbox", "users", "traffic"].includes(action)) {
+      for (const key of ["page", "search", "kind"]) {
         const value = request.nextUrl.searchParams.get(key);
         if (value !== null) endpoint.searchParams.set(key, value);
       }
@@ -156,9 +157,14 @@ async function handle(
     }
     if (
       action === "logout" ||
-      (["session", "dashboard", "activity", "inbox", "users"].includes(
-        action,
-      ) &&
+      ([
+        "session",
+        "dashboard",
+        "activity",
+        "inbox",
+        "users",
+        "traffic",
+      ].includes(action) &&
         upstream.status === 401) ||
       (action === "reset-password" && upstream.ok)
     ) {

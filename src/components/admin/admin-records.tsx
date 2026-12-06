@@ -21,20 +21,74 @@ interface RecordItem {
   message?: string;
   forwarded_at?: string;
 }
-interface RecordsPage {
-  records: RecordItem[];
+type RecordsPage = {
   total: number;
   page: number;
   page_size: number;
+} & (
+  | { type: "directory"; records: RecordItem[] }
+  | { type: "traffic"; records: TrafficItem[] }
+);
+interface TrafficItem {
+  id: string;
+  visit_id: string | null;
+  created_at: string;
+  path: string;
+  method: string;
+  kind: "page" | "request";
+  country: string | null;
+  region: string | null;
+  city: string | null;
+  latitude: number | null;
+  longitude: number | null;
 }
-const empty: RecordsPage = { records: [], total: 0, page: 1, page_size: 20 };
+const views = {
+  inbox: {
+    label: "Contact messages",
+    title: "Messages from your contact form",
+    unit: "messages",
+    description: "Saved submissions after successful email forwarding.",
+    search: "Search contact messages",
+    placeholder: "Search sender, subject, or message…",
+    empty: "No contact messages have been saved yet.",
+  },
+  users: {
+    label: "User directory",
+    title: "All registered accounts",
+    unit: "users",
+    description:
+      "Account information only. Passwords and session secrets are never displayed.",
+    search: "Search users",
+    placeholder: "Search name or email…",
+    empty: "No registered users found.",
+  },
+  traffic: {
+    label: "Traffic log",
+    title: "Visitor activity",
+    unit: "events",
+    description:
+      "Last 90 days. Locations are approximate. Select a visit ID to see its page history.",
+    search: "Search traffic",
+    placeholder: "Search path, country, state, city, or visit ID…",
+    empty: "No traffic has been recorded for this selection.",
+  },
+} as const;
+const empty: RecordsPage = {
+  type: "directory",
+  records: [],
+  total: 0,
+  page: 1,
+  page_size: 20,
+};
 const date = (value: string) =>
   new Date(value).toLocaleString("en-US", {
     dateStyle: "medium",
     timeStyle: "short",
     timeZone: "UTC",
   }) + " UTC";
-export function AdminRecords({ kind }: { kind: "inbox" | "users" }) {
+export function AdminRecords({ kind }: { kind: keyof typeof views }) {
+  const view = views[kind];
+  const [eventKind, setEventKind] = useState("page");
   const [query, setQuery] = useState({ page: 1, search: "", refresh: 0 });
   const [draft, setDraft] = useState("");
   const [data, setData] = useState<RecordsPage>(empty);
@@ -48,6 +102,7 @@ export function AdminRecords({ kind }: { kind: "inbox" | "users" }) {
       page: String(query.page),
       search: query.search,
     });
+    if (kind === "traffic") parameters.set("kind", eventKind);
     fetch(`/api/auth/${kind}?${parameters}`, {
       cache: "no-store",
       signal: controller.signal,
@@ -63,7 +118,10 @@ export function AdminRecords({ kind }: { kind: "inbox" | "users" }) {
         if (!Array.isArray(result.records) || !Number.isInteger(result.total))
           throw new Error("Unexpected server response.");
         if (!controller.signal.aborted) {
-          setData(result);
+          setData({
+            ...result,
+            type: kind === "traffic" ? "traffic" : "directory",
+          });
           setError("");
         }
       })
@@ -81,7 +139,7 @@ export function AdminRecords({ kind }: { kind: "inbox" | "users" }) {
         if (!controller.signal.aborted) setBusy(false);
       });
     return () => controller.abort();
-  }, [kind, query]);
+  }, [kind, query, eventKind]);
   useEffect(() => {
     if (selected && !dialog.current?.open) dialog.current?.showModal();
   }, [selected]);
@@ -92,27 +150,33 @@ export function AdminRecords({ kind }: { kind: "inbox" | "users" }) {
   return (
     <section
       className={`${styles.card} ${styles.projectCard}`}
-      aria-label={kind === "inbox" ? "Contact messages" : "User directory"}
+      aria-label={view.label}
       aria-busy={busy}
     >
       <div className={styles.cardHeading}>
         <div>
-          <h2>
-            {kind === "inbox"
-              ? "Messages from your contact form"
-              : "All registered accounts"}
-          </h2>
-          <p>
-            {kind === "inbox"
-              ? "Saved submissions after successful email forwarding."
-              : "Account information only. Passwords and session secrets are never displayed."}
-          </p>
+          <h2>{view.title}</h2>
+          <p>{view.description}</p>
         </div>
         <span className={styles.pill}>
-          {data.total} {kind === "inbox" ? "messages" : "users"}
+          {data.total} {view.unit}
         </span>
       </div>
       <div className={recordsStyles.toolbar}>
+        {kind === "traffic" && (
+          <select
+            aria-label="Traffic event type"
+            value={eventKind}
+            onChange={(event) => {
+              setEventKind(event.target.value);
+              move(1);
+            }}
+          >
+            <option value="page">Page visits</option>
+            <option value="request">Other requests</option>
+            <option value="all">All traffic</option>
+          </select>
+        )}
         <form
           onSubmit={(event) => {
             event.preventDefault();
@@ -126,14 +190,8 @@ export function AdminRecords({ kind }: { kind: "inbox" | "users" }) {
         >
           <Search size={17} />
           <input
-            aria-label={
-              kind === "inbox" ? "Search contact messages" : "Search users"
-            }
-            placeholder={
-              kind === "inbox"
-                ? "Search sender, subject, or message…"
-                : "Search name or email…"
-            }
+            aria-label={view.search}
+            placeholder={view.placeholder}
             value={draft}
             maxLength={100}
             onChange={(event) => setDraft(event.target.value)}
@@ -164,78 +222,149 @@ export function AdminRecords({ kind }: { kind: "inbox" | "users" }) {
       )}
       {busy && (
         <p className={recordsStyles.loading} role="status">
-          Loading {kind === "inbox" ? "messages" : "users"}…
+          Loading {view.unit}…
         </p>
       )}
       <div className={styles.tableWrap}>
-        <table>
-          <thead>
-            <tr>
-              <th>{kind === "inbox" ? "SENDER" : "USER"}</th>
-              <th>{kind === "inbox" ? "SUBJECT" : "ROLE"}</th>
-              <th>RECEIVED / CREATED</th>
-              {kind === "inbox" && <th>MESSAGE</th>}
-            </tr>
-          </thead>
-          <tbody>
-            {data.records.map((item) => (
-              <tr key={item.id}>
-                <td>
-                  <span className={styles.projectIndex}>
-                    {kind === "inbox" ? (
-                      <Mail size={16} />
-                    ) : (
-                      <UserRound size={16} />
-                    )}
-                  </span>
-                  <div>
-                    <strong>{item.name}</strong>
-                    <small>{item.email}</small>
-                  </div>
-                </td>
-                <td>
-                  {kind === "inbox" ? (
-                    <span>{item.subject || "No subject"}</span>
-                  ) : (
-                    <span
-                      className={
-                        item.role === "admin"
-                          ? recordsStyles.admin
-                          : styles.published
-                      }
-                    >
-                      {item.role === "admin" ? "Administrator" : "Member"}
-                    </span>
-                  )}
-                </td>
-                <td className={recordsStyles.timestamp}>
-                  <time dateTime={item.created_at}>
-                    {date(item.created_at)}
-                  </time>
-                </td>
-                {kind === "inbox" && (
-                  <td>
-                    <button
-                      className={recordsStyles.read}
-                      onClick={() => setSelected(item)}
-                      aria-label={`Read message from ${item.name}`}
-                    >
-                      Read message
-                      <ChevronRight size={14} />
-                    </button>
-                  </td>
-                )}
+        {kind === "traffic" ? (
+          <table aria-label="Traffic events">
+            <thead>
+              <tr>
+                {[
+                  "Path",
+                  "Time (UTC)",
+                  "Country",
+                  "State / region",
+                  "City",
+                  "Latitude",
+                  "Longitude",
+                  "Visit ID",
+                ].map((label) => (
+                  <th scope="col" key={label}>
+                    {label}
+                  </th>
+                ))}
               </tr>
-            ))}
-          </tbody>
-        </table>
+            </thead>
+            <tbody>
+              {data.type === "traffic" &&
+                data.records.map((item) => (
+                  <tr key={item.id}>
+                    <td>
+                      <div>
+                        <strong>{item.path}</strong>
+                        <small>
+                          {item.method} ·{" "}
+                          {item.kind === "page" ? "Page visit" : "Request"}
+                        </small>
+                      </div>
+                    </td>
+                    <td className={recordsStyles.timestamp}>
+                      <time dateTime={item.created_at}>
+                        {date(item.created_at)}
+                      </time>
+                    </td>
+                    <td>{item.country ?? "Unknown"}</td>
+                    <td>{item.region ?? "—"}</td>
+                    <td>{item.city ?? "—"}</td>
+                    <td>{item.latitude?.toFixed(2) ?? "—"}</td>
+                    <td>{item.longitude?.toFixed(2) ?? "—"}</td>
+                    <td>
+                      {item.visit_id ? (
+                        <button
+                          className={recordsStyles.read}
+                          title="Show pages in this visit"
+                          onClick={() => {
+                            const id = item.visit_id!;
+                            setBusy(true);
+                            setDraft(id);
+                            setEventKind("page");
+                            setQuery((current) => ({
+                              page: 1,
+                              search: id,
+                              refresh: current.refresh + 1,
+                            }));
+                          }}
+                        >
+                          {item.visit_id.slice(0, 8)}
+                        </button>
+                      ) : (
+                        "—"
+                      )}
+                    </td>
+                  </tr>
+                ))}
+            </tbody>
+          </table>
+        ) : (
+          <table>
+            <thead>
+              <tr>
+                <th>{kind === "inbox" ? "SENDER" : "USER"}</th>
+                <th>{kind === "inbox" ? "SUBJECT" : "ROLE"}</th>
+                <th>RECEIVED / CREATED</th>
+                {kind === "inbox" && <th>MESSAGE</th>}
+              </tr>
+            </thead>
+            <tbody>
+              {data.type === "directory" &&
+                data.records.map((item) => (
+                  <tr key={item.id}>
+                    <td>
+                      <span className={styles.projectIndex}>
+                        {kind === "inbox" ? (
+                          <Mail size={16} />
+                        ) : (
+                          <UserRound size={16} />
+                        )}
+                      </span>
+                      <div>
+                        <strong>{item.name}</strong>
+                        <small>{item.email}</small>
+                      </div>
+                    </td>
+                    <td>
+                      {kind === "inbox" ? (
+                        <span>{item.subject || "No subject"}</span>
+                      ) : (
+                        <span
+                          className={
+                            item.role === "admin"
+                              ? recordsStyles.admin
+                              : styles.published
+                          }
+                        >
+                          {item.role === "admin" ? "Administrator" : "Member"}
+                        </span>
+                      )}
+                    </td>
+                    <td className={recordsStyles.timestamp}>
+                      <time dateTime={item.created_at}>
+                        {date(item.created_at)}
+                      </time>
+                    </td>
+                    {kind === "inbox" && (
+                      <td>
+                        <button
+                          className={recordsStyles.read}
+                          onClick={() => setSelected(item)}
+                          aria-label={`Read message from ${item.name}`}
+                        >
+                          Read message
+                          <ChevronRight size={14} />
+                        </button>
+                      </td>
+                    )}
+                  </tr>
+                ))}
+            </tbody>
+          </table>
+        )}
         {!busy && !error && !data.records.length && (
           <p className={styles.empty}>
             {query.search
               ? "No matching records. Try another search."
-              : kind === "inbox"
-                ? "No contact messages have been saved yet."
-                : "No registered users found."}
+              : view.empty}
           </p>
         )}
       </div>

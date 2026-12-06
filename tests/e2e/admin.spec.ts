@@ -143,6 +143,13 @@ test("administrator can search the contact inbox, read messages safely, and list
       ["-m", "server.tests.cleanup_browser_user", email, "seed-admin"],
       { stdio: "pipe" },
     );
+    await page.goto("/projects?source=traffic-integration");
+    const visit = (await page.context().cookies()).find(
+      (cookie) => cookie.name === "portfolio_visit",
+    );
+    expect(visit?.httpOnly).toBe(true);
+    await page.locator("main article").first().getByRole("link").click();
+    await expect(page).toHaveURL(/\/projects\/ai-machine-learning$/);
     await page.goto("/protected/login");
     await page.getByLabel("Email address").fill(email);
     await page.getByLabel("Password", { exact: true }).fill(password);
@@ -157,6 +164,17 @@ test("administrator can search the contact inbox, read messages safely, and list
           .click();
       await page.getByRole("button", { name, exact: true }).click();
     };
+    await navigate("Traffic");
+    const traffic = page.getByRole("region", { name: "Traffic log" });
+    await traffic.getByLabel("Search traffic").fill(visit!.value);
+    await traffic.getByRole("button", { name: "Search", exact: true }).click();
+    await expect(traffic.getByText("/projects", { exact: true })).toHaveCount(
+      1,
+    );
+    await expect(
+      traffic.getByText("/projects/ai-machine-learning", { exact: true }),
+    ).toHaveCount(1);
+    await expect(traffic).not.toContainText("source=traffic-integration");
     await navigate("Inbox");
     const inbox = page.getByRole("region", { name: "Contact messages" });
     await inbox.getByLabel("Search contact messages").fill(email);

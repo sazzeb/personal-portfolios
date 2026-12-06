@@ -22,10 +22,26 @@ def list_records(connection, action: str, payload: dict) -> dict:
         fields = 'id, name, email, role, created_at'
         where = 'name ILIKE %s OR email ILIKE %s'
         copies = 2
+    elif action == 'traffic':
+        table = 'portfolio_traffic'
+        fields = 'id, visit_id::text AS visit_id, created_at, path, kind, method, country, region, city, latitude, longitude'
+        where = '(path ILIKE %s OR country ILIKE %s OR region ILIKE %s OR city ILIKE %s OR visit_id::text = %s)'
+        copies = 4
     else:
         raise ContactError(404, 'Endpoint not found.')
     pattern = '%' + search.replace('\\', '\\\\').replace('%', '\\%').replace('_', '\\_') + '%'
     parameters = (pattern,) * copies
+    if action == 'traffic':
+        if search:
+            parameters += (search,)
+        else:
+            where, parameters = 'TRUE', ()
+        kind = payload.get('kind', 'page')
+        if kind not in ('all', 'page', 'request'):
+            raise ContactError(400, 'Invalid event type.')
+        if kind != 'all':
+            where += ' AND kind = %s'
+            parameters += (kind,)
     total = connection.execute('SELECT COUNT(*) AS total FROM ' + table + ' WHERE ' + where, parameters).fetchone()['total']
     rows = connection.execute('SELECT ' + fields + ' FROM ' + table + ' WHERE ' + where +
                               ' ORDER BY created_at DESC, id DESC LIMIT %s OFFSET %s',

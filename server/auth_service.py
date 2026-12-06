@@ -48,16 +48,16 @@ class AuthService:
         return {"id": str(row["id"]), "name": row["name"], "email": row["email"], "role": row.get("role", "member")}
 
     def dispatch(self, action: str, method: str, payload: dict, session: str, client: str) -> dict:
-        actions = {"register", "login", "forgot-password", "reset-password", "session", "logout", "activity", "dashboard", "inbox", "users"}
+        actions = {"register", "login", "forgot-password", "reset-password", "session", "logout", "activity", "dashboard", "inbox", "users", "traffic"}
         if action not in actions:
             raise ContactError(404, "Endpoint not found.")
-        if method != ("GET" if action in {"session", "dashboard", "inbox", "users"} else "POST"):
+        if method != ("GET" if action in {"session", "dashboard", "inbox", "users", "traffic"} else "POST"):
             raise ContactError(405, "Unsupported request method.")
-        if action in {"session", "dashboard", "activity", "inbox", "users"} and not valid_token(session):
+        if action in {"session", "dashboard", "activity", "inbox", "users", "traffic"} and not valid_token(session):
             raise ContactError(401, "Please sign in to continue.", "unauthenticated")
         try:
             with connect(self.settings.database_url) as connection:
-                if action in {"inbox", "users"}:
+                if action in {"inbox", "users", "traffic"}:
                     user, timing = self.session_details(connection, session)
                     if user['role'] != 'admin':
                         raise ContactError(403, "Administrator access is required.", "forbidden")

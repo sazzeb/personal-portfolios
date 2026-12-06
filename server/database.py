@@ -7,11 +7,21 @@ from psycopg.rows import dict_row
 
 # Increment when SCHEMA_STATEMENTS changes. The database marker coordinates
 # independent workers; the process cache avoids repeating initialization checks.
-SCHEMA_VERSION = '2026-11-admin-directory-v1'
+SCHEMA_VERSION = '2026-12-traffic-v1'
 _schema_ready = set()
 _schema_lock = Lock()
 
 SCHEMA_STATEMENTS = (
+    """CREATE TABLE IF NOT EXISTS portfolio_traffic (
+        id UUID PRIMARY KEY, visit_id UUID, created_at TIMESTAMPTZ NOT NULL,
+        kind TEXT NOT NULL CHECK (kind IN ('page', 'request')), method TEXT NOT NULL,
+        path TEXT NOT NULL, country TEXT, region TEXT, city TEXT,
+        latitude DOUBLE PRECISION CHECK (latitude BETWEEN -90 AND 90),
+        longitude DOUBLE PRECISION CHECK (longitude BETWEEN -180 AND 180)
+    )""",
+    "CREATE INDEX IF NOT EXISTS traffic_time ON portfolio_traffic (created_at DESC, id DESC)",
+    "CREATE INDEX IF NOT EXISTS traffic_kind_time ON portfolio_traffic (kind, created_at DESC, id DESC)",
+    "CREATE INDEX IF NOT EXISTS traffic_visit_time ON portfolio_traffic (visit_id, created_at DESC)",
     """
     CREATE TABLE IF NOT EXISTS contact_messages (
         id UUID PRIMARY KEY,

@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import { Suspense } from "react";
 import { PublicChrome } from "@/components/layout/public-chrome";
+import { TrafficNavigation } from "@/components/layout/traffic-navigation";
 import { sammy } from "@/config/sammy";
 import { headingFont, bodyFont } from "@/styles/fonts";
 import { SiteHeader } from "@/components/layout/site-header";
@@ -44,6 +45,9 @@ export default function RootLayout({ children }: { children: ReactNode }) {
             <SiteFooter />
             <FloatingTools />
           </PublicChrome>
+        </Suspense>
+        <Suspense>
+          <TrafficNavigation />
         </Suspense>
         <AnimationController />
       </body>

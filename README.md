@@ -65,7 +65,27 @@ These commands build and start the frontend. The Python API must run separately 
 
 For separate Vercel deployments, configure `CONTACT_SERVER_URL` with the deployed HTTPS API origin in the frontend project, set the same `CONTACT_API_KEY` in both projects, and configure Neon and SMTP variables in the Python server project. Redeploy affected projects after environment changes. Live email delivery requires working SMTP credentials.
 
+
+## Traffic log
+
+Administrators can open **Traffic** in the workspace to search page paths or locations,
+inspect other site requests, or select a visit ID to follow a browser session. The
+Next.js proxy records document requests (including visitors without JavaScript);
+client-side navigation and browser back/forward restores report committed page changes.
+API and public asset requests are listed separately. Framework internals, prefetches
+and the analytics endpoint itself are excluded. These are observations of requests,
+not counts of unique people or proof that a page rendered successfully.
+
+The frontend uses the existing backend URL and API key. The updated Python backend
+initializes the PostgreSQL traffic table on first use; deploy both applications.
+On Vercel the frontend reads the platform's IP geolocation headers; local or
+self-hosted visits without that integration still appear with unknown location.
+Delivery is best effort and retries transient failures once without blocking the site.
+Coordinates are approximate, rounded to two decimals. Old events are pruned on
+writes after 90 days. No raw IP, account identifier, request body or query string is logged.
+
 ## Project structure
+
 
 | Location                            | Contents                                                       |
 | ----------------------------------- | -------------------------------------------------------------- |

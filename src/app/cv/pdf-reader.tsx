@@ -1,17 +1,45 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { Maximize, Minimize, ZoomIn, ZoomOut } from "lucide-react";
 import type { PDFDocumentLoadingTask } from "pdfjs-dist";
 import type { PDFViewer } from "pdfjs-dist/web/pdf_viewer.mjs";
 import "pdfjs-dist/web/pdf_viewer.css";
 import styles from "./viewer.module.scss";
 
 export function PdfReader() {
+  const root = useRef<HTMLElement>(null);
   const container = useRef<HTMLDivElement>(null);
   const reader = useRef<PDFViewer | null>(null);
   const [page, setPage] = useState(1);
   const [total, setTotal] = useState(0);
   const [error, setError] = useState(false);
+  const [scale, setScale] = useState(1);
+  const [expanded, setExpanded] = useState(false);
+
+  useEffect(() => {
+    function syncFullscreen() {
+      setExpanded(document.fullscreenElement === root.current);
+    }
+    document.addEventListener("fullscreenchange", syncFullscreen);
+    return () =>
+      document.removeEventListener("fullscreenchange", syncFullscreen);
+  }, []);
+
+  async function toggleFullscreen() {
+    if (document.fullscreenElement === root.current) {
+      await document.exitFullscreen();
+    } else if (expanded) {
+      setExpanded(false);
+    } else {
+      try {
+        await root.current!.requestFullscreen();
+      } catch {
+        // Some mobile browsers only support native fullscreen for video.
+        setExpanded(true);
+      }
+    }
+  }
 
   useEffect(() => {
     const element = container.current;
@@ -41,6 +69,19 @@ export function PdfReader() {
       const options = { container: element, eventBus, abortSignal: signal };
       const viewer = new PDFViewer(options);
       reader.current = viewer;
+      eventBus.on(
+        "scalechanging",
+        ({ scale }: { scale: number }) => setScale(scale),
+        { signal },
+      );
+      const resize = new ResizeObserver(() => {
+        if (viewer.currentScaleValue === "page-width")
+          viewer.currentScaleValue = "page-width";
+      });
+      resize.observe(element);
+      signal.addEventListener("abort", () => resize.disconnect(), {
+        once: true,
+      });
       eventBus.on(
         "pagesinit",
         () => {
@@ -77,22 +118,75 @@ export function PdfReader() {
       );
   }
 
+  function zoom(factor: number) {
+    const viewer = reader.current;
+    if (viewer)
+      viewer.currentScale = Math.min(
+        4,
+        Math.max(0.25, viewer.currentScale * factor),
+      );
+  }
+
   return (
-    <article className={styles.viewer} aria-label="Eko Samuel’s CV">
+    <article
+      ref={root}
+      className={styles.viewer}
+      data-expanded={expanded}
+      aria-label="Eko Samuel’s CV"
+      onKeyDown={(event) => {
+        if (expanded && event.key === "Escape" && !document.fullscreenElement)
+          setExpanded(false);
+      }}
+    >
       <div className={styles.toolbar}>
-        <button type="button" disabled={page <= 1} onClick={() => step(-1)}>
-          Previous page
-        </button>
-        <span aria-live="polite">
-          {error
-            ? "Unable to open the CV. Please reload to try again."
-            : total
-              ? `Page ${page} of ${total}`
-              : "Opening CV…"}
-        </span>
-        <button type="button" disabled={page >= total} onClick={() => step(1)}>
-          Next page
-        </button>
+        <div className={styles.group}>
+          <button type="button" disabled={page <= 1} onClick={() => step(-1)}>
+            Previous page
+          </button>
+          <span aria-live="polite">
+            {error
+              ? "Unable to open the CV. Please reload to try again."
+              : total
+                ? `Page ${page} of ${total}`
+                : "Opening CV…"}
+          </span>
+          <button
+            type="button"
+            disabled={page >= total}
+            onClick={() => step(1)}
+          >
+            Next page
+          </button>
+        </div>
+        <div className={styles.group}>
+          <button
+            type="button"
+            aria-label="Zoom out"
+            title="Zoom out"
+            disabled={!total || scale <= 0.25}
+            onClick={() => zoom(0.8)}
+          >
+            <ZoomOut />
+          </button>
+          <span aria-label="Zoom level">{Math.round(scale * 100)}%</span>
+          <button
+            type="button"
+            aria-label="Zoom in"
+            title="Zoom in"
+            disabled={!total || scale >= 4}
+            onClick={() => zoom(1.25)}
+          >
+            <ZoomIn />
+          </button>
+          <button
+            type="button"
+            aria-label={expanded ? "Exit full screen" : "Enter full screen"}
+            title={expanded ? "Exit full screen" : "Enter full screen"}
+            onClick={toggleFullscreen}
+          >
+            {expanded ? <Minimize /> : <Maximize />}
+          </button>
+        </div>
       </div>
       <div className={styles.frame}>
         <div

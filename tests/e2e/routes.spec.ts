@@ -58,6 +58,18 @@ test("CV opens the actual PDF with selectable text and no download controls", as
   await expect(viewer.getByText("Page 1 of 5")).toBeVisible();
   await expect(viewer.locator(".textLayer span").first()).toBeAttached();
   await expect(viewer.locator("canvas").first()).toBeVisible();
+  const pdfPage = viewer.locator(".pdfViewer .page").first();
+  const pageWidth = () =>
+    pdfPage.evaluate((element) => element.getBoundingClientRect().width);
+  const originalWidth = await pageWidth();
+  await viewer.getByRole("button", { name: "Zoom in" }).click();
+  await expect.poll(pageWidth).toBeGreaterThan(originalWidth);
+  await viewer.getByRole("button", { name: "Zoom out" }).click();
+  await expect.poll(pageWidth).toBeCloseTo(originalWidth, 0);
+  await viewer.getByRole("button", { name: "Enter full screen" }).click();
+  await expect(viewer).toHaveAttribute("data-expanded", "true");
+  await viewer.getByRole("button", { name: "Exit full screen" }).click();
+  await expect(viewer).toHaveAttribute("data-expanded", "false");
   await viewer.getByRole("button", { name: "Next page" }).click();
   await expect(viewer.getByText("Page 2 of 5")).toBeVisible();
   await viewer.getByRole("button", { name: "Previous page" }).click();
